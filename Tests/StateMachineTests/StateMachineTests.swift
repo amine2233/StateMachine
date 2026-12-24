@@ -89,11 +89,16 @@ struct StateMachineTests {
         let stateMachine = Mocks.machine()
         let recorder = Recorder()
 
-        await stateMachine.on(.beforeTransition(Mocks.transitionA)) { _ in await recorder.record("before") }
+        await stateMachine.on(.beforeTransition(Mocks.transitionA)) { _ in
+            await recorder.record("before")
+        }
         await stateMachine.on(.leaveState(Mocks.stateA)) { _ in await recorder.record("leave") }
         await stateMachine.on(.onState(Mocks.stateB)) { _ in await recorder.record("onState") }
-        await stateMachine.on(.onTransition(Mocks.transitionA)) { _ in await recorder.record("onTransition") }
-        await stateMachine.on(.afterTransition(Mocks.transitionA)) { _ in await recorder.record("after") }
+        await stateMachine.on(.onTransition(Mocks.transitionA)) { _ in
+            await recorder.record("onTransition")
+        }
+        await stateMachine.on(.afterTransition(Mocks.transitionA)) { _ in await recorder.record("after")
+        }
 
         try await stateMachine.fire(transition: Mocks.transitionA)
 
@@ -122,6 +127,31 @@ struct StateMachineTests {
         #expect(stateMachine.state(name: "stateC") == nil)
         #expect(stateMachine.transition(name: "transitionA") == Mocks.transitionA)
         #expect(stateMachine.transition(name: "unknown") == nil)
+    }
+
+    @Test
+    func initialStateWithoutTransitionsIsIncludedInStates() async {
+        let stateMachine = StateMachine(initialState: Mocks.stateA, transitions: [])
+
+        #expect(stateMachine.states == [Mocks.stateA])
+        #expect(await stateMachine.states.contains(stateMachine.currentState))
+    }
+
+    @Test
+    func initialStateReferencedByATransitionIsNotDuplicated() {
+        let stateMachine = Mocks.machine()
+
+        #expect(stateMachine.states.filter { $0 == Mocks.stateA }.count == 1)
+    }
+
+    @Test
+    func initialStateDisconnectedFromOtherStatesIsIncludedAlongsideThem() {
+        let stateMachine = StateMachine(initialState: Mocks.stateC, transitions: [Mocks.transitionA])
+
+        let states = stateMachine.states
+        #expect(states.filter { $0 == Mocks.stateA }.count == 1)
+        #expect(states.filter { $0 == Mocks.stateB }.count == 1)
+        #expect(states.filter { $0 == Mocks.stateC }.count == 1)
     }
 }
 
