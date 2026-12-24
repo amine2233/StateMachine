@@ -46,3 +46,5 @@ docs/
 ## Secret files
 .env*
 .envrc
+/factory/
+/.worktrees/
