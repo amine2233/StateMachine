@@ -63,6 +63,13 @@ server-side example.
 
 - ``TransitionError``
 
+### Visiting the graph
+
+- ``StateMachineVisitor``
+- ``StateMachineVisitable``
+- ``CompositeVisitor``
+- ``MermaidVisitor``
+
 ### Guides
 
 - <doc:OnboardingWithSwiftUI>
