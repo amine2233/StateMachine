@@ -83,7 +83,7 @@ public actor StateMachine {
     ///   - initialState: The state the machine starts in.
     ///   - transitions: The transitions the machine accepts.
     public init(initialState: State, transitions: [Transition]) {
-        let graph = Graph(transitions: transitions)
+        let graph = Graph(initialState: initialState, transitions: transitions)
 
         self.currentState = initialState
         self.states = graph.states
@@ -97,10 +97,10 @@ public actor StateMachine {
         let transitions: [Transition]
         let map: [State: [Transition]]
 
-        init(transitions: [Transition]) {
-            var states: [State] = []
+        init(initialState: State, transitions: [Transition]) {
+            var states: [State] = [initialState]
             var knownTransitions: [Transition] = []
-            var map: [State: [Transition]] = [:]
+            var map: [State: [Transition]] = [initialState: []]
 
             for transition in transitions {
                 for state in [transition.origin, transition.destination] where map[state] == nil {
